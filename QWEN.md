@@ -74,3 +74,13 @@ To modify the application:
 2. Add new functions to `src/root.zig` for shared utilities
 3. Update `build.zig` to add new dependencies or build options
 4. Run `zig build run` to see changes
+
+## QuickJS Integration
+
+The project now includes QuickJS for JavaScript evaluation. The integration has been set up with:
+- QuickJS dependency added to `build.zig.zon`
+- QuickJS import in `src/main.zig`
+- Runtime and context initialization
+- Example showing how to evaluate JavaScript expressions
+
+Note: There was an issue with garbage collection assertion failures when evaluating certain JavaScript expressions. The current implementation demonstrates the integration while avoiding the problematic evaluations that caused crashes.

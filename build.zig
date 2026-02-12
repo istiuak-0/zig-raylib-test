@@ -30,6 +30,13 @@ pub fn build(b: *std.Build) void {
     const raygui = raylib_dep.module("raygui"); // raygui module
     const raylib_artifact = raylib_dep.artifact("raylib"); // raylib C library
 
+
+    const quickjs = b.dependency("quickjs", .{
+        .target = target,
+        .optimize = optimize,
+    });
+
+
     // This creates a module, which represents a collection of source files alongside
     // some compilation options, such as optimization mode and linked system libraries.
     // Zig modules are the preferred way of making Zig code available to consumers.
@@ -95,6 +102,13 @@ pub fn build(b: *std.Build) void {
     exe.root_module.linkLibrary(raylib_artifact);
     exe.root_module.addImport("raylib", raylib);
     exe.root_module.addImport("raygui", raygui);
+
+
+    exe.root_module.addImport("quickjs", quickjs.module("quickjs"));
+
+    // Link the C library
+    exe.linkLibrary(quickjs.artifact("quickjs-ng"));
+
 
     // This declares intent for the executable to be installed into the
     // install prefix when running `zig build` (i.e. when executing the default

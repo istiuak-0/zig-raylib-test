@@ -1,23 +1,35 @@
-//! By convention, root.zig is the root source file when making a library.
-const std = @import("std");
+const rl = @import("raylib");
 
-pub fn bufferedPrint() !void {
-    // Stdout is for the actual output of your application, for example if you
-    // are implementing gzip, then only the compressed bytes should be sent to
-    // stdout, not any debugging messages.
-    var stdout_buffer: [1024]u8 = undefined;
-    var stdout_writer = std.fs.File.stdout().writer(&stdout_buffer);
-    const stdout = &stdout_writer.interface;
+pub fn drawButton(rect: rl.Rectangle, text: [:0]const u8) bool {
+    const mouse = rl.getMousePosition();
+    const hovered = rl.checkCollisionPointRec(mouse, rect);
 
-    try stdout.print("Run `zig build test` to run the tests.\n", .{});
+    // colors
+    const normal = rl.Color{ .r = 70, .g = 130, .b = 180, .a = 255 };
+    const hover = rl.Color{ .r = 90, .g = 150, .b = 210, .a = 255 };
+    const press = rl.Color{ .r = 50, .g = 110, .b = 160, .a = 255 };
 
-    try stdout.flush(); // Don't forget to flush!
-}
+    var color = normal;
 
-pub fn add(a: i32, b: i32) i32 {
-    return a + b;
-}
+    if (hovered) {
+        if (rl.isMouseButtonDown(rl.MouseButton.left))
+            color = press
+        else
+            color = hover;
+    }
 
-test "basic add functionality" {
-    try std.testing.expect(add(3, 7) == 10);
+    rl.drawRectangleRec(rect, color);
+
+    // center text
+    const font_size: i32 = 18;
+    const text_width = rl.measureText(text, font_size);
+    rl.drawText(
+        text,
+        @intFromFloat(rect.x + rect.width / 2 - @as(f32, @floatFromInt(text_width)) / 2),
+        @intFromFloat(rect.y + rect.height / 2 - font_size / 2),
+        font_size,
+        rl.Color.white,
+    );
+
+    return hovered and rl.isMouseButtonReleased(rl.MouseButton.left);
 }
